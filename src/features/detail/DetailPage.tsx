@@ -639,7 +639,7 @@ function DetailPage() {
         </button>
       )}
 
-      {/* Embed Player (vidsrc) */}
+      {/* Embed Player (cinesrc) */}
       {mode === "watch" && (
         <CustomVideoPlayer
           tmdbId={tmdbId}

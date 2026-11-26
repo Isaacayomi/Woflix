@@ -55,10 +55,14 @@ export default function CustomVideoPlayer({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const langPickerRef = useRef<HTMLDivElement>(null);
 
+  const streamBaseUrl = (
+    import.meta.env.VITE_STREAM_BASE_URL || "https://cinesrc.st"
+  ).replace(/\/+$/, "");
+
   const srcUrl =
     mediaType === "movie"
-      ? `https://vidsrcme.ru/embed/movie/${tmdbId}`
-      : `https://vidsrcme.ru/embed/tv/${tmdbId}/${season}/${episode}`;
+      ? `${streamBaseUrl}/embed/movie/${tmdbId}`
+      : `${streamBaseUrl}/embed/tv/${tmdbId}?s=${season}&e=${episode}`;
 
   useEffect(() => {
     setLoaded(false);
