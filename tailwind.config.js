@@ -9,6 +9,8 @@ export default {
     extend: {
       colors: {
         red: "#FC4747",
+        // Darker red for white text on red (4.85:1, WCAG AA); brand red stays for accents/icons.
+        redDark: "#D92B2B",
         darkBlue: "#10141E",
         grayishBlue: "#5A698F",
         semiDarkBlue: "#161D2F",

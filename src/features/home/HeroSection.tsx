@@ -68,6 +68,17 @@ function HeroSection({ heroMovies }: { heroMovies: HeroMovie[] }) {
         >
           <img
             src={backdrop}
+            srcSet={
+              backdrop.includes("/w1280/")
+                ? `${backdrop.replace("/w1280/", "/w780/")} 780w, ${backdrop} 1280w`
+                : undefined
+            }
+            sizes="100vw"
+            width={1280}
+            height={720}
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
             alt={current.movie.title}
             className="h-full w-full object-cover"
             onError={(e) => {
@@ -129,7 +140,7 @@ function HeroSection({ heroMovies }: { heroMovies: HeroMovie[] }) {
           ) : (
             <button
               onClick={() => navigate(`/movie/${current.movie.id}`)}
-              className="flex items-center gap-2 rounded-full bg-red px-6 py-3 hover:bg-red/80"
+              className="flex items-center gap-2 rounded-full bg-redDark px-6 py-3 hover:bg-[#C81E1E]"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -171,17 +182,25 @@ function HeroSection({ heroMovies }: { heroMovies: HeroMovie[] }) {
       )}
 
       {/* Slide indicators */}
-      <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-2">
+      <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2">
         {heroMovies.map((_, i) => (
           <button
             key={i}
+            type="button"
             onClick={() => setCurrentIndex(i)}
-            className={`h-2 rounded-full transition-all ${
-              i === currentIndex
-                ? "w-6 bg-red"
-                : "w-2 bg-white/50 hover:bg-white/80"
-            }`}
-          />
+            aria-label={`Go to slide ${i + 1}`}
+            aria-current={i === currentIndex ? "true" : undefined}
+            className="flex h-11 w-11 items-center justify-center"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-2 rounded-full transition-all ${
+                i === currentIndex
+                  ? "w-6 bg-red"
+                  : "w-2 bg-white/50 hover:bg-white/80"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

@@ -132,12 +132,13 @@ function Navbar() {
           <NavLink
             key={item.to}
             to={item.to}
+            aria-label={t(`nav.${item.key}`)}
             className={({ isActive }) =>
-              `group/item relative flex items-center justify-center lg:w-full ${isActive ? "text-white" : "text-grayishBlue"} transition-colors duration-200 hover:text-red focus:text-white`
+              `group/item relative flex min-h-11 min-w-11 items-center justify-center lg:w-full ${isActive ? "text-white" : "text-grayishBlue"} transition-colors duration-200 hover:text-red focus:text-white`
             }
           >
             <NavIcon icon={item.icon} className="h-7 w-7 lg:h-5 lg:w-5" />
-            <span className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-red px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 before:absolute before:right-full before:top-1/2 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-red group-hover/item:opacity-100 lg:block">
+            <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-red px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 before:absolute before:right-full before:top-1/2 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-red group-hover/item:opacity-100 lg:block">
               {t(`nav.${item.key}`)}
             </span>
           </NavLink>
@@ -148,7 +149,8 @@ function Navbar() {
         <div className="hidden items-start gap-8 lg:mt-10 lg:flex lg:flex-col">
           <NavLink
             to="/profile"
-            className="group/item relative flex items-center justify-center text-grayishBlue transition-colors duration-200 hover:text-white lg:w-full"
+            aria-label={t("nav.profile")}
+            className="group/item relative flex min-h-11 min-w-11 items-center justify-center text-grayishBlue transition-colors duration-200 hover:text-white lg:w-full"
           >
             <div className="h-[2.5rem] w-[2.5rem] shrink-0 overflow-hidden rounded-full border border-white">
               <img
@@ -157,7 +159,7 @@ function Navbar() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <span className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-red px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 before:absolute before:right-full before:top-1/2 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-red group-hover/item:opacity-100 lg:block">
+            <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-red px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 before:absolute before:right-full before:top-1/2 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-red group-hover/item:opacity-100 lg:block">
               {t("nav.profile")}
             </span>
           </NavLink>
@@ -165,7 +167,8 @@ function Navbar() {
           <button
             onClick={() => logout()}
             disabled={isPending}
-            className="group/item relative flex items-center justify-center text-grayishBlue transition-colors duration-200 hover:text-red lg:w-full"
+            aria-label={t("nav.logout")}
+            className="group/item relative flex min-h-11 min-w-11 items-center justify-center text-grayishBlue transition-colors duration-200 hover:text-red lg:w-full"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -181,7 +184,7 @@ function Navbar() {
               <polyline points="16 17 21 12 16 7" />
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
-            <span className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-red px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 before:absolute before:right-full before:top-1/2 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-red group-hover/item:opacity-100 lg:block">
+            <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-red px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 before:absolute before:right-full before:top-1/2 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-red group-hover/item:opacity-100 lg:block">
               {t("nav.logout")}
             </span>
           </button>
@@ -191,7 +194,8 @@ function Navbar() {
           <Link
             to="/login"
             onClick={saveReturn}
-            className="group/item relative flex items-center justify-center text-grayishBlue transition-colors duration-200 hover:text-white lg:w-full"
+            aria-label="Sign In"
+            className="group/item relative flex min-h-11 min-w-11 items-center justify-center text-grayishBlue transition-colors duration-200 hover:text-white lg:w-full"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -206,7 +210,7 @@ function Navbar() {
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
             </svg>
-            <span className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-red px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 before:absolute before:right-full before:top-1/2 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-red group-hover/item:opacity-100 lg:block">
+            <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-red px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 before:absolute before:right-full before:top-1/2 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-red group-hover/item:opacity-100 lg:block">
               Sign In
             </span>
           </Link>
