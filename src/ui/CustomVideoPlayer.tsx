@@ -19,6 +19,48 @@ const SUBTITLE_LANGUAGES = [
   { code: "pl", label: "Polski" },
 ];
 
+type StreamServer = {
+  id: string;
+  label: string;
+  getUrl: (
+    mediaType: "movie" | "tv",
+    tmdbId: number,
+    season: number,
+    episode: number,
+  ) => string;
+};
+
+const STREAM_BASE_URL = (
+  import.meta.env.VITE_STREAM_BASE_URL || "https://cinesrc.st"
+).replace(/\/+$/, "");
+
+const STREAM_SERVERS: StreamServer[] = [
+  {
+    id: "vidlink",
+    label: "Server 1 (VidLink)",
+    getUrl: (mediaType, tmdbId, season, episode) =>
+      mediaType === "movie"
+        ? `https://vidlink.pro/movie/${tmdbId}`
+        : `https://vidlink.pro/tv/${tmdbId}/${season}/${episode}`,
+  },
+  {
+    id: "cinesrc",
+    label: "Server 2 (CineSrc)",
+    getUrl: (mediaType, tmdbId, season, episode) =>
+      mediaType === "movie"
+        ? `${STREAM_BASE_URL}/embed/movie/${tmdbId}`
+        : `${STREAM_BASE_URL}/embed/tv/${tmdbId}?s=${season}&e=${episode}`,
+  },
+  {
+    id: "vidsrc",
+    label: "Server 3 (VidSrc)",
+    getUrl: (mediaType, tmdbId, season, episode) =>
+      mediaType === "movie"
+        ? `https://vidsrc.sh/embed/movie?tmdb=${tmdbId}`
+        : `https://vidsrc.sh/embed/tv?tmdb=${tmdbId}&season=${season}&episode=${episode}`,
+  },
+];
+
 type CustomVideoPlayerProps = {
   tmdbId: number;
   mediaType: "movie" | "tv";
@@ -50,23 +92,23 @@ export default function CustomVideoPlayer({
 
   const [loaded, setLoaded] = useState(false);
   const [iframeError, setIframeError] = useState(false);
+  const [serverId, setServerId] = useState(STREAM_SERVERS[0].id);
+  const [serverPickerOpen, setServerPickerOpen] = useState(false);
   const [subtitleLang, setSubtitleLang] = useState("en");
   const [langPickerOpen, setLangPickerOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const langPickerRef = useRef<HTMLDivElement>(null);
+  const serverPickerRef = useRef<HTMLDivElement>(null);
 
-  const streamBaseUrl = (
-    import.meta.env.VITE_STREAM_BASE_URL || "https://cinesrc.st"
-  ).replace(/\/+$/, "");
-
-  const srcUrl =
-    mediaType === "movie"
-      ? `${streamBaseUrl}/embed/movie/${tmdbId}`
-      : `${streamBaseUrl}/embed/tv/${tmdbId}?s=${season}&e=${episode}`;
+  const activeServer =
+    STREAM_SERVERS.find((s) => s.id === serverId) || STREAM_SERVERS[0];
+  const srcUrl = activeServer.getUrl(mediaType, tmdbId, season, episode);
 
   useEffect(() => {
     setLoaded(false);
     setIframeError(false);
+    const timer = window.setTimeout(() => setLoaded(true), 5000);
+    return () => window.clearTimeout(timer);
   }, [srcUrl]);
 
   useEffect(() => {
@@ -90,15 +132,18 @@ export default function CustomVideoPlayer({
   }, [onClose]);
 
   useEffect(() => {
-    if (!langPickerOpen) return;
+    if (!langPickerOpen && !serverPickerOpen) return;
     const handleClick = (e: MouseEvent) => {
       if (langPickerRef.current && !langPickerRef.current.contains(e.target as Node)) {
         setLangPickerOpen(false);
       }
+      if (serverPickerRef.current && !serverPickerRef.current.contains(e.target as Node)) {
+        setServerPickerOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
-  }, [langPickerOpen]);
+  }, [langPickerOpen, serverPickerOpen]);
 
   const currentLang =
     SUBTITLE_LANGUAGES.find((l) => l.code === subtitleLang) || SUBTITLE_LANGUAGES[0];
@@ -144,9 +189,48 @@ export default function CustomVideoPlayer({
         </button>
         <span className="truncate text-sm font-medium text-white/80">{title}</span>
 
+        <div className="relative ml-auto mr-2" ref={serverPickerRef}>
+          <button
+            onClick={() => setServerPickerOpen((p) => !p)}
+            className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs text-white/80 hover:bg-white/20"
+          >
+            <span>{activeServer.label}</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          {serverPickerOpen && (
+            <div className="absolute right-0 top-full mt-1 w-44 overflow-hidden rounded-lg border border-white/10 bg-zinc-900 shadow-xl z-30">
+              {STREAM_SERVERS.map((server) => (
+                <button
+                  key={server.id}
+                  onClick={() => {
+                    setServerId(server.id);
+                    setServerPickerOpen(false);
+                  }}
+                  className={`w-full px-3 py-2 text-left text-xs transition-colors hover:bg-white/10 ${
+                    serverId === server.id ? "font-medium text-red" : "text-white/70"
+                  }`}
+                >
+                  {server.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         <button
           onClick={toggleFullscreen}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white ml-auto mr-2"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white mr-2"
           aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
         >
           {isFullscreen ? (
@@ -247,11 +331,13 @@ export default function CustomVideoPlayer({
         )}
 
         <iframe
+          key={srcUrl}
           ref={iframeRef}
           src={srcUrl}
           title={title}
-          className={`absolute inset-0 h-full w-full ${loaded ? "" : "invisible"}`}
-          allow="autoplay; fullscreen"
+          className="absolute inset-0 h-full w-full"
+          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          referrerPolicy="origin"
           allowFullScreen={true}
           onLoad={() => setLoaded(true)}
           onError={() => setIframeError(true)}
